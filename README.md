@@ -10,3 +10,5 @@ Version 1.3.6 (12/20/2026)
 # Note
 Development of this software has ended, so I will only be addressing bug fixes going forward.
 I'm currently developing a successor to this software, so I recommend using that version instead.
+
+Successor software: [Integrated Root Analysis Environment](https://github.com/A-Yabuki/Integrated-Root-Analysis-Environment/tree/Develop)
