@@ -47,28 +47,15 @@ class DataLoader():
         if not prediction:
 
             for_training, for_val = self._divide_into_2_datasets(dataset_paths, ratio=val_ratio)
-
-            dataset = NNDataset(for_training[0], for_training[1], self._class_dict, transform)
-            builder = DatasetBuilder(dataset)
-            builder.set_random_transform(p=0.8)
-            builder.set_cut_mix(p=0.1)
-            builder.set_dark_edge(p=0.1)
-            builder.set_random_marker(p=0.1)
-            builder.set_random_point_noise(p=0.1)
-            builder.set_unsharp_mask(p=0.1)
-            builder.set_gaussian_blur(p=0.3, kmin=3, kmax=7, sigmin=5, sigmax=9)
-            builder.set_clahe(p=0.1)
-
-            training_dataset = builder.build()
+            training_dataset = self._build(NNDataset(for_training[0], for_training[1], self._class_dict, transform))
             
             # num_workers... 並列で利用するCPUの数。高速化できる。
             # pin_memory... CPUのページングを無くし、高速化
             trainloader = torch.utils.data.DataLoader(
                             training_dataset, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True)
             
-            val_dataset = []
             if len(for_val) != 0:
-                val_dataset = builder.build()
+                val_dataset = self._build(NNDataset(for_val[0], for_val[1], self._class_dict, transform))
                 valloader = torch.utils.data.DataLoader(
                                 val_dataset, batch_size=1, shuffle=True, num_workers=0, pin_memory=True) 
         
@@ -85,6 +72,19 @@ class DataLoader():
                     batch_size=1, shuffle=False)
         
             return evalloader
+
+
+    def _build(self, dataset):
+        builder = DatasetBuilder(dataset)
+        builder.set_random_transform(p=0.8)
+        builder.set_cut_mix(p=0.1)
+        builder.set_dark_edge(p=0.1)
+        builder.set_random_marker(p=0.1)
+        builder.set_random_point_noise(p=0.1)
+        builder.set_unsharp_mask(p=0.1)
+        builder.set_gaussian_blur(p=0.3, kmin=3, kmax=7, sigmin=5, sigmax=9)
+        builder.set_clahe(p=0.1)
+        return builder.build()
 
 
     def _getimages(self, image_root_path, label_root_path):
